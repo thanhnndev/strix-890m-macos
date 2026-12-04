@@ -1,12 +1,13 @@
 # Third-party material
 
-Code written in this repo (`kexts/`, `scripts/`, `test/`, `tools/`) is under the [Clear BSD License](LICENSE) unless the table
+Code written in this repo (`kexts/`, `scripts/` including `scripts/verify-igpu.sh`, `test/`, `tools/`) is under the [Clear BSD License](LICENSE) unless the table
 says otherwise.
 
 | Item | Where | Origin | License |
 |---|---|---|---|
 | NullMoth patch | `patches/nmx/0001-accel-task-private-va.patch` | A patch against the sources of NullMoth's NVIDIA/AMD macOS driver (<https://github.com/nullmoth/nvidia-macos-driver>) | That project is under the **PolyForm Noncommercial License 1.0.0**. Treat the patch as derived work with those terms (noncommercial use, license notice passed on), not as Clear BSD |
 | Docs that quote NullMoth behaviour | `docs/NULLMOTH*.md`, `docs/890M-*.md` | Observations of the NullMoth binaries on the reference machine | Observations and short excerpts of symbol names only; the binaries are not included |
+| The driver stack described in the README | Not in this repository: [thanhnndev/nvidia-macos-driver](https://github.com/thanhnndev/nvidia-macos-driver) (fork of NullMoth's driver) | `NMXGPU`, `NMXAccel`, `NMXAGDC`, the Metal plugin and the translator: **PolyForm Noncommercial License 1.0.0**, `Required Notice: Copyright (c) 2026 NullMoth Systems (https://nullmothsystems.com)`. `NMXGPU` also contains FreeBSD drm-kmod (MIT, some files `GPL-2.0 OR MIT`) and LinuxKPI (BSD-2-Clause). Mesa/RADV is MIT. amdgpu firmware is under AMD's firmware licence (`LICENSE.amdgpu` in linux-firmware) and is never included here |
 | macOS IOAccelerator profile | `abi/strix/24H32/ioaccel-profile.json` | Symbol names and layout facts read from Apple's IOAccelerator kexts on macOS 24H32 | Facts about an interface; no Apple code or binary is included |
 
 Apple's binaries, the NullMoth driver, NVIDIA's firmware and the AMD VBIOS are **not included** in this repository; `ref/`
