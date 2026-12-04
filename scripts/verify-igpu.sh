@@ -57,6 +57,19 @@ else
     bad "no AMD GPU in system_profiler"
 fi
 
+echo "== NVIDIA (only on machines with an RTX)"
+if [ -r /Library/NullMoth/driver-version ]; then info "NullMoth driver-version $(cat /Library/NullMoth/driver-version)"; fi
+for k in NVRM NVRMFB NVAccel NVRMAGDC; do
+    line=$(printf '%s\n' "$KS" | grep -iE "\.$k \(" | head -1)
+    if [ -n "$line" ]; then
+        uuid=$(printf '%s\n' "$line" | grep -oE '[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}' | head -1)
+        ver=$(printf '%s\n' "$line" | grep -oE '\([^)]*\)' | head -1)
+        info "$k loaded $ver ${uuid:+UUID ${uuid%%-*}}"
+    elif [ -d "/Library/Extensions/$k.kext" ]; then
+        info "$k installed, not loaded (RTX off, GPU mode Eco?)"
+    fi
+done
+
 echo "== firmware and Metal plugin"
 FW=/Library/NullMoth/firmware/amdgpu
 if [ -d "$FW" ]; then
