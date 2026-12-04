@@ -38,7 +38,7 @@ Live on the GA403WM since the boot of 2026-12-04 13:52:
 
 | Piece | What it does | Built from | Build on the machine |
 |---|---|---|---|
-| `NMXGPU.kext` | Linux amdgpu (DCN 3.5 display, SMU 14, VCN 4.0.5) on FreeBSD's LinuxKPI, inside the macOS kernel: display, brightness, `/dev/dri`, video engine | fork branch `claude/integ-out58` at `f9dd05b6` | out-58, UUID `03C5CA1F` |
+| `NMXGPU.kext` | Linux amdgpu (DCN 3.5 display, SMU 14, VCN 4.0.5) on FreeBSD's LinuxKPI, inside the macOS kernel: display, brightness, `/dev/dri`, video engine | fork tag [`ga403wm-890m-out58`](https://github.com/thanhnndev/nvidia-macos-driver/tree/ga403wm-890m-out58) (branch `claude/integ-out58`, `f9dd05b6`) | out-58, UUID `03C5CA1F` |
 | `NMXAccel.kext` | IOAccelerator under WindowServer: display pipe, page flips, fence table | fork branch `claude/nmx-fence-table` at `e836fbeb` | UUID `724E18BD` |
 | `NMXAGDC.kext` | AGDC service so macOS sees an AMD display pipe (hardware colour answers) | fork branch `claude/integ-out51` at `8c3ad77f` | UUID `9182A055` |
 | Metal plugin (`NVMTLDriver`) | Metal driver for WindowServer and apps, on top of Vulkan | fork branch `claude/ws-cpu-cuts` at `aeebe156` | UUID `19C08B45` |

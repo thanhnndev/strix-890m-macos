@@ -185,7 +185,7 @@ Sources, pinned to what built out-58:
 
 | Source | Where | Commit |
 |---|---|---|
-| The port (`xkpi`) | [thanhnndev/nvidia-macos-driver](https://github.com/thanhnndev/nvidia-macos-driver), branch `claude/integ-out58`, folder `gpu-port/xkpi` | `f9dd05b6` |
+| The port (`xkpi`) | [thanhnndev/nvidia-macos-driver](https://github.com/thanhnndev/nvidia-macos-driver), tag [`ga403wm-890m-out58`](https://github.com/thanhnndev/nvidia-macos-driver/tree/ga403wm-890m-out58) (branch `claude/integ-out58`), folder `gpu-port/xkpi` | `f9dd05b6` |
 | drm-kmod | [freebsd/drm-kmod](https://github.com/freebsd/drm-kmod) | `c16de0f9fa` |
 | freebsd-src (LinuxKPI) | [freebsd/freebsd-src](https://github.com/freebsd/freebsd-src) | `9d82546ac2` |
 
