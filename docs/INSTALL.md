@@ -12,6 +12,7 @@ fresh-install trial was on 2026-11-07, before several pieces below existed. Read
 - [Other GPUs](#other-gpus)
 - [Prerequisites](#prerequisites)
 - [Install on macOS](#install-on-macos)
+- [NVIDIA 3.1 under the 890M stack](#nvidia-31-under-the-890m-stack)
 - [The Linux fallback](#the-linux-fallback)
 - [Check that it works](#check-that-it-works)
 - [Undo](#undo)
@@ -31,7 +32,8 @@ These are true for anyone who is not on the GA403WM that the scripts were writte
    `NVRMAGDC` and `StrixS0ix`. On a machine without an RTX those kexts are missing and the relink check fails. You
    have to edit the kext list (`KX=` in `auxguard.sh`, the lists in the two install scripts) first.
 3. **The scripts expect a NullMoth install underneath.** They add to `/Library/NullMoth` and `/Library/GPUBundles`
-   from NullMoth's package (the NVIDIA 2.7.1 package on the GA403WM). They do not create that layout from nothing.
+   from NullMoth's package (the NVIDIA package on the GA403WM: 2.7.1 first, 3.1 since 2026-12-04). They do not create
+   that layout from nothing.
 4. **The VBIOS is per machine.** `StrixVFCT` carries your own laptop's ACPI `VFCT` table. Never use someone else's.
 5. **Some steps only exist as Linux scripts.** `NMXAGDC` has no macOS install script; it was installed from Linux
    with `linux-install-nmxagdc.sh`.
@@ -129,6 +131,54 @@ Do the steps in this order. Reboot only where it says so.
 `StrixS0ix` (sleep, and the FACP table that `NMXGPU` reads) is GA403WM-specific; on the GA403WM it is part of the
 hub's EFI.
 
+## NVIDIA 3.1 under the 890M stack
+
+Only for laptops with an RTX, and today only for the GA403WM. NullMoth's NVIDIA driver 3.1 (NVIDIA RM `620.70.06`) runs
+the RTX next to the 890M stack. NullMoth's own installer does not know about the 890M stack: it would put an old
+RADV over ours and add kexts we do not use. The hub's `scripts/macos-install-nvidia-3.1.sh` therefore runs NullMoth's
+installer and then puts the 890M pieces back.
+
+**Never run NullMoth's `uninstall.sh`** on a machine with the 890M stack. It deletes our RADV, and the 890M then has
+no Vulkan driver (no Metal, WindowServer on the CPU). To go back, use the script's `--undo`.
+
+What the script does:
+
+1. Checks the starting point: macOS 26, NullMoth 2.7.1 installed, `NMXGPU` out-58 and `NMXAccel` at their UUIDs, the
+   plugin and translator it was written against, and the NullMoth 3.1 release tarball by SHA-256. On another layering
+   these checks stop it; read them before you override any.
+2. Runs NullMoth's preflight (`CHECK=1`), then saves everything it will touch to `/Library/NullMoth/nv31-<time>`.
+3. Runs NullMoth's 3.1 installer.
+4. Puts our layer back: the NVRM with the 890M wait (if given), the Metal plugin, translator, RADV, libdrm, Vulkan
+   loader and `air-opt`, our `nvrm610.conf` lines and the allow list. Any kext that was not there before (such as
+   `NMXAudio`) is moved out.
+5. Relinks the auxiliary kernel collection itself, checks every kext in it by UUID, and checks again after 45 seconds.
+   If any step fails, it restores the saved layering on its own.
+
+Run it:
+
+- First a dry run, as your user: `scripts/macos-install-nvidia-3.1.sh --dry-run --nvrm <NVRM.kext> --nvidia-run <file>`.
+- `--nvrm <NVRM.kext>`: our 3.1 `NVRM` with the 890M wait, built from fork tag
+  [`ga403wm-nvrm31-890m-wait-f3ab5c29`](https://github.com/thanhnndev/nvidia-macos-driver/tree/ga403wm-nvrm31-890m-wait-f3ab5c29).
+  It waits for the 890M display driver before the RTX turns on its interrupts (on the GA403WM it waited 938 ms).
+  The other choice is `--settle`: NullMoth's own `NVRM` with a timer (boot-arg `nvrmsettle=5000` or more) instead of
+  the wait.
+- `--nvidia-run <NVIDIA-Linux-x86_64-620.70.06.run>`: the NVIDIA GPU firmware comes out of this file, which you
+  download from NVIDIA yourself; the script checks it against NullMoth's pin. Or pass `--allow-fw-download` to let
+  NullMoth's installer download it (about 550 MB).
+- Then the real run with the same options: `sudo scripts/macos-install-nvidia-3.1.sh ...`.
+- Before the reboot, as your user: `scripts/macos-install-strixsbxmap.sh --refresh` (the plugin's code hashes are
+  pinned).
+- **Reboot with the GPU mode on Standard** (not Eco). In Eco the RTX is off, so the 3.1 driver never starts, yet
+  NullMoth's boot guard counts that boot as good.
+
+Undo: `sudo scripts/macos-install-nvidia-3.1.sh --undo` puts back the saved 2.7.1 layering from the newest
+`/Library/NullMoth/nv31-*` folder (or name the folder), relinks and checks it. Reboot afterwards.
+
+**Which GPU an app uses.** Every app runs on the 890M by default. To run one process on the RTX, start it with
+`NVMTL_GPU=nvidia` in its environment, for example `open -n --env NVMTL_GPU=nvidia -a <App>` (`open` does not pass
+your shell's variables on) or, for a command-line program, `NVMTL_GPU=nvidia ./program`. A process uses one GPU; it cannot see both. System Information lists both GPUs with
+Metal.
+
 ## The Linux fallback
 
 If macOS does not boot after a step, undo it from Linux. You need a Linux install that can write the macOS data
@@ -151,6 +201,7 @@ Keep a USB stick with an EFI that does not set `nmxamd=1`; booting it skips the 
 - which NMX kexts are loaded, with their UUIDs (compare with [the stack table](../README.md#the-stack));
 - `debug.nmxaccel_armed` (1 = NMXAccel drives the display) and the fence-table counters;
 - the GPU that `system_profiler` reports (expect "AMD Radeon 890M" and Metal 3);
+- the NVIDIA kexts and the NullMoth driver version, when they are installed;
 - the firmware files present;
 - WindowServer "Failed to create MetalDevice" lines in the last boot's log (expect none).
 
@@ -170,6 +221,7 @@ Each install script takes `--undo` and puts back the newest backup it made:
 | Plugin, translator, RADV, libdrm | each script's `--undo` |
 | WindowServer sandbox rule | `scripts/ws-sandbox/ws-sandbox-dri-undo.sh` (boots the last sealed snapshot again) |
 | StrixSbxMap | `macos-install-strixsbxmap.sh --undo` |
+| NVIDIA 3.1 | `macos-install-nvidia-3.1.sh --undo` (back to 2.7.1). Never NullMoth's `uninstall.sh` |
 | VCNDec | `touch /Library/NullMoth/vcndec-off` (off now), or `install.sh --undo` (read the script for the `--system` case) |
 
 To turn the whole 890M driver off for one boot, remove `nmxamd=1` from the boot-args.

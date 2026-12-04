@@ -29,6 +29,11 @@ cách cài, kiểm tra, gỡ, build lại. Bản tiếng Anh đầy đủ: [READ
 **Laptop của bạn không phải GA403WM** (890M/880M máy khác, hoặc Krackan 860M / 840M / 820M)? Hãy bắt đầu với bản AMD của
 NullMoth. Khác biệt nằm ở [Other GPUs](docs/INSTALL.md#other-gpus).
 
+**Có RTX (GA403WM: RTX 5060)?** Máy chạy driver NVIDIA 3.1 của NullMoth bên dưới stack 890M, cài bằng
+`scripts/macos-install-nvidia-3.1.sh` của hub; xem [NVIDIA 3.1 under the 890M stack](docs/INSTALL.md#nvidia-31-under-the-890m-stack).
+Đừng bao giờ chạy `uninstall.sh` của NullMoth (nó xoá RADV của stack 890M). App chạy trên 890M mặc định; `NVMTL_GPU=nvidia`
+đưa một tiến trình sang RTX.
+
 ## Hỏi ở đâu
 
 Mở issue ở [repo này](https://github.com/thanhnndev/strix-890m-macos/issues), ghi model laptop, GPU, `sw_vers`, và kết quả của
